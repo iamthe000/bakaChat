@@ -1,0 +1,3 @@
+# ユーザー情報（パスワードハッシュ含む）とメッセージはGit管理しない
+users.json
+messages.json

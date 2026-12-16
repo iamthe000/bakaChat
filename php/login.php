@@ -2,6 +2,12 @@
 session_start();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // CSRFトークン検証
+    if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'] ?? '', (string)$_POST['csrf_token'])) {
+        echo "不正なリクエストです。";
+        exit;
+    }
+
     $username = $_POST['username'];
     $password = $_POST['password'];
 
