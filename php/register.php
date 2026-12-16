@@ -1,12 +1,13 @@
 <?php
 session_start();
 
-// サイトパスワード（固定値）
-define('SITE_PASSWORD', 'sitepassword');
+// サイトパスワードは環境変数 BAKACHAT_SITE_PASSWORD で設定する。
+// 未設定の場合は登録を無効化する（固定の初期値は置かない）。
+define('SITE_PASSWORD', getenv('BAKACHAT_SITE_PASSWORD') ?: null);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // CSRFトークン検証
-    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== ($_SESSION['csrf_token'] ?? '')) {
+    if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'] ?? '', (string)$_POST['csrf_token'])) {
         echo htmlspecialchars("不正なリクエストです。", ENT_QUOTES, 'UTF-8');
         exit;
     }
@@ -16,7 +17,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $sitePassword = $_POST['site_password'];
 
     // サイトパスワードの検証
-    if ($sitePassword !== SITE_PASSWORD) {
+    if (SITE_PASSWORD === null) {
+        echo htmlspecialchars("現在、新規登録は受け付けていません。", ENT_QUOTES, 'UTF-8');
+        exit;
+    }
+    if (!hash_equals(SITE_PASSWORD, (string)$sitePassword)) {
         echo htmlspecialchars("サイトパスワードが正しくありません。", ENT_QUOTES, 'UTF-8');
         exit;
     }

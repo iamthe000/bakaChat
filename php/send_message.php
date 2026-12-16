@@ -1,6 +1,12 @@
 <?php
 session_start();
 
+// CSRFトークン検証
+if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'] ?? '', (string)$_POST['csrf_token'])) {
+    echo "不正なリクエストです。";
+    exit;
+}
+
 // メッセージが送信されているか確認
 if (isset($_POST['message']) && isset($_SESSION['username'])) {
     $message = $_POST['message'];
